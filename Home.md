@@ -20,9 +20,21 @@ entityWrapper.AddBuffer(
 
 EntityManagerWrapper wraps around different ways of accessing EntityManager:
 1. EntityManager
-2. EntityCommandBuffer (PostUpdateCommands)
-3. EntityCommandBuffer.Concurrent (Jobs)
+```
+EntityManagerWrapper.Default
+```
 
+2. EntityCommandBuffer (PostUpdateCommands)
+```
+EntityManagerWrapper.FromCommandBuffer(PostUpdateCommands)
+```
+
+3. EntityCommandBuffer.Concurrent (Jobs)
+```
+EntityManagerWrapper.FromJobCommandBuffer(commandBuffer, threadId);
+```
+
+Usage example:
 ```
 var entityWrapper = new EntityWrapper(entity);
 entityWrapper.UsingWrapper(EntityManagerWrapper.FromCommandBuffer(PostUpdateCommands), wrapper =>
