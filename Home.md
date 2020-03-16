@@ -125,6 +125,33 @@ And then to create it inside the builder:
 CreateFromArchetype<ArchetypeItem>();
 ```
 
+### Initialising Archetypes
+
+As you can only create archetypes in main thread by using EntityManager (not possible via EntityCommandBuffer), you can initialise your archetypes beforehand:
+
+```
+EntityArchetypeManager.Instance.InitializeArchetypes(
+    // tasks
+    typeof(ArchetypeCombinedUnitTask),
+    typeof(ArchetypeSingleUnitTask),
+    typeof(ArchetypeInnerUnitTask),
+
+    // items
+    typeof(ArchetypeItem),
+
+    // zones
+    typeof(ArchetypeZone),
+    typeof(ArchetypeZoneCell),
+
+    // objects
+    typeof(ArchetypeDecoration),
+    typeof(ArchetypeBuildingGround),
+
+    // generic
+    typeof(ArchetypeGenericObjectWithLocation)
+);
+```
+
 ### Extending the EntityWrapper/EntityBuilder
 
 You can easily add your own methods to EntityWrapper:
