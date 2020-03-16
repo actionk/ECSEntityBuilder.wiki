@@ -44,6 +44,19 @@ entityWrapper.UsingWrapper(EntityManagerWrapper.FromCommandBuffer(PostUpdateComm
 });
 ```
 
+Or using the builder:
+```
+var entityManagerWrapper = EntityManagerWrapper.FromJobCommandBuffer(commandBuffer, threadId);
+
+UnitTaskBuilder
+    .CreateCombined(itemPosition)
+    .AddInnerTasks(
+        UnitTaskBuilder.CreateInner(new PickUpItemTaskData {itemEntity = itemEntityToPickUp}).Build(entityManagerWrapper),
+        UnitTaskBuilder.CreateInner(new PutItemToStorageTaskData {storageEntity = storageEntity}).Build(entityManagerWrapper)
+    )
+    .Build(entityManagerWrapper);
+```
+
 ## EntityBuilder
 
 ```
