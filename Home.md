@@ -125,7 +125,7 @@ And then to create it inside the builder:
 CreateFromArchetype<ArchetypeItem>();
 ```
 
-## Extending the EntityWrapper/EntityBuilder
+### Extending the EntityWrapper/EntityBuilder
 
 You can easily add your own methods to EntityWrapper:
 
@@ -162,6 +162,48 @@ public class SetPosition2D : IEntityBuilderStep
     public void Process(EntityManagerWrapper wrapper, EntityVariableMap variables, ref EntityBuilderData data)
     {
         wrapper.SetComponentData(data.entity, new Translation {Value = new float3(position.x + 0.5f, position.y + 0.5f, 0)});
+    }
+}
+```
+
+### Variables
+
+When extending the `EntityWrapper` you might want to save some data in the wrapper to reuse it in your extensions. For example, when setting the 2D position, you might want to save ZIndex to be used for this exact entity.
+
+```
+public class ZIndexVariable : IEntityVariable
+{
+    public int zIndex;
+
+    public ZIndexVariable(int zIndex)
+    {
+        this.zIndex = zIndex;
+    }
+}
+```
+
+And then extend the EntityBuilder:
+
+```
+public class SetPosition2D : IEntityBuilderStep
+{
+    private const float ZIndexMultiplier = 0.01f;
+    private readonly int2 position;
+
+    public SetPosition2D(int2 position)
+    {
+        this.position = position;
+    }
+
+    private Translation GetTranslation(EntityVariableMap variables)
+    {
+        var zIndex = variables.Get<ZIndexVariable>()?.zIndex ?? 0;
+        return new Translation {Value = new float3(position.x + 0.5f, position.y + 0.5f, -zIndex * ZIndexMultiplier)};
+    }
+
+    public void Process(EntityManagerWrapper wrapper, EntityVariableMap variables, ref EntityBuilderData data)
+    {
+        wrapper.SetComponentData(data.entity, GetTranslation(variables));
     }
 }
 ```
