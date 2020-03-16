@@ -124,3 +124,44 @@ And then to create it inside the builder:
 ```
 CreateFromArchetype<ArchetypeItem>();
 ```
+
+## Extending the EntityWrapper/EntityBuilder
+
+You can easily add your own methods to EntityWrapper:
+
+```
+public static class EntityWrapper2DExtensions
+{
+    public static void SetPosition2D(this EntityWrapper wrapper, int2 position)
+    {
+        wrapper.SetComponentData(new Translation {Value = new float3(position.x + 0.5f, position.y + 0.5f, 0)});
+    }
+}
+```
+
+Or to EntityBuilder:
+
+```
+public static class EntityWrapper2DExtensions
+{
+    public static T SetPosition2D<T>(this EntityBuilder<T> wrapper, int2 position)
+    {
+        return wrapper.AddStep(new SetPosition2D(position));
+    }
+}
+
+public class SetPosition2D : IEntityBuilderStep
+{
+    private readonly int2 position;
+
+    public SetPosition2D(int2 position)
+    {
+        this.position = position;
+    }
+
+    public void Process(EntityManagerWrapper wrapper, EntityVariableMap variables, ref EntityBuilderData data)
+    {
+        wrapper.SetComponentData(data.entity, new Translation {Value = new float3(position.x + 0.5f, position.y + 0.5f, 0)});
+    }
+}
+```
