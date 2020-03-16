@@ -1,0 +1,101 @@
+# Unity ECS EntityBuilder
+
+This project is a wrapper around Unity ECS entities that allows one to simplify the process of creating / modifying entities.
+
+## EntityWrapper
+
+Entity Wrapper allows you to wrap `Entity` with an object a modify it without the need of passing the Entity reference to the EntityManager over and over again.
+
+```
+var entityWrapper = new EntityWrapper(entity);
+entityWrapper.SetComponentData(new Translation { Value = float3.zero });
+entityWrapper.AddBuffer<TaskBufferElement>();
+entityWrapper.AddBuffer(
+    new PathPositionBufferElement {position = new int2(0, 1)},
+    new PathPositionBufferElement {position = new int2(0, 2)}
+);
+```
+
+## EntityManagerWrapper
+
+EntityManagerWrapper wraps around different ways of accessing EntityManager:
+1. EntityManager
+2. EntityCommandBuffer (PostUpdateCommands)
+3. EntityCommandBuffer.Concurrent (Jobs)
+
+```
+var entityWrapper = new EntityWrapper(entity);
+entityWrapper.UsingWrapper(EntityManagerWrapper.FromCommandBuffer(PostUpdateCommands), wrapper =>
+{
+    wrapper.AddComponentData(new Rotation());
+    wrapper.AddElementToBuffer(new PathPositionBufferElement {position = new int2(2, 0)});
+});
+```
+
+## EntityBuilder
+
+```
+public class ItemBuilder : EntityBuilder<ItemBuilder>
+{
+    public static ItemBuilder Create(ItemData itemData)
+    {
+        return new ItemBuilder(itemData);
+    }
+
+    protected override ItemBuilder Self => this;
+
+    internal ItemBuilder(ItemData itemData)
+    {
+        var contentItem = DependencyProvider.Resolve<ContentItemRepository>().GetByKey(itemData.itemId);
+
+        CreateFromArchetype<ArchetypeItem>();
+        this.SetSpriteRenderer(contentItem.icon);
+        SetVariable(new ZIndexVariable(SpriteLayers.OBJECT));
+        SetComponentData(itemData);
+        SetComponentData(new Scale {Value = 0.5f});
+    }
+}
+```
+
+Usage:
+```
+var itemEntity = ItemBuilder
+    .Create(contentObject.gatheredResource)
+    .SetPosition(EntityManager.GetComponentData<Translation>(taskData.objectEntity).Value)
+    .Build(PostUpdateCommands);
+```
+
+You can pass the EntityManagerWrapper into the `Build()` function.
+
+### Defining Archetypes
+
+For defining an archetype you can just create a class implementing `IArchetypeDescriptor`:
+
+```
+public class ArchetypeItem : IArchetypeDescriptor
+{
+    public string Name => "Item";
+
+    public ComponentType[] Components => new ComponentType[]
+    {
+        // common
+        typeof(LocalToWorld),
+        typeof(Translation),
+        typeof(Rotation),
+        typeof(Scale),
+
+        // rendering
+        typeof(MeshRendererData),
+
+        // type-specific
+        typeof(TagItem),
+        typeof(ObjectData),
+        typeof(ItemData)
+    };
+}
+```
+
+And then to create it inside the builder:
+```
+CreateFromArchetype<ArchetypeItem>();
+```
